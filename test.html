@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>feiyang.loc.cc 测试页</title>
-<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}main{text-align:center}h1{color:#d4af37}p{color:#aaa}</style>
-</head><body><main>
-<h1>feiyang.loc.cc</h1>
-<p>测试页 · 域名保活中</p>
-<p id="t"></p>
-<script>document.getElementById('t').textContent=new Date().toLocaleString('zh-CN')</script>
-</main></body></html>
+<title>feiyang.loc.cc · 历史上的今天</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:0;padding:28px 16px;display:flex;justify-content:center}
+main{max-width:640px;width:100%}h1{color:#d4af37;margin:0 0 4px;font-size:28px}
+.sub{color:#999;font-size:13px;margin-bottom:20px}
+.ev{background:#1c1c1c;border:1px solid #2a2a2a;border-radius:12px;padding:14px 16px;margin-bottom:10px;line-height:1.65}
+.y{color:#d4af37;font-weight:700;margin-right:8px}
+.foot{color:#666;font-size:12px;margin-top:18px;text-align:center}
+</style></head><body><main>
+<h1>历史上的今天</h1>
+<div class="sub">feiyang.loc.cc 测试页 · <span id="d"></span> · 每天自动更新</div>
+<div id="list">加载中…</div>
+<div class="foot">数据来源：维基百科 · 域名保活中</div>
+<script>
+const now=new Date(),m=String(now.getMonth()+1).padStart(2,'0'),dd=String(now.getDate()).padStart(2,'0');
+document.getElementById('d').textContent=now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});
+function render(evs){document.getElementById('list').innerHTML=evs.map(e=>`<div class="ev"><span class="y">${e.y??''}年</span>${e.t}</div>`).join('')||'暂无数据'}
+fetch('today.json?t='+m+dd).then(r=>r.json()).then(j=>{
+  if(j.date===m+'-'+dd&&j.events.length)render(j.events);
+  else throw 0;
+}).catch(()=>fetch(`https://zh.wikipedia.org/api/rest_v1/feed/onthisday/events/${m}/${dd}`)
+  .then(r=>r.json()).then(j=>render(j.events.slice(0,10).map(e=>({y:e.year,t:e.text}))))
+  .catch(()=>document.getElementById('list').textContent='加载失败，刷新试试'));
+</script></main></body></html>
